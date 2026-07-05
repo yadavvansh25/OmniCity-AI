@@ -1,4 +1,4 @@
-# Carbon Footprint Tracker — Python dependencies
+# OmniCity AI — Python dependencies
 # Install with: pip install -r requirements.txt
 
 # Web framework
@@ -13,6 +13,9 @@ python-dotenv==1.1.0
 
 # Google GenAI SDK
 google-genai==1.16.0
+
+# Multipart form data (for image uploads)
+python-multipart==0.0.20
 
 # Testing
 pytest==8.4.0

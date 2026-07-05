@@ -3,779 +3,809 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <meta name="description" content="Footprint — AI-powered personal carbon footprint tracker with badge milestones, action tracker, and Gemini AI advisor."/>
-  <title>Footprint — AI Carbon Tracker</title>
+  <meta name="description" content="OmniCity AI — Decision Intelligence Platform for urban administrators. Real-time Risk Radar, City Copilot RAG, predictive analytics and automated workflow generation."/>
+  <title>OmniCity AI — Decision Intelligence Platform</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
-  <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
 
   <style>
-    /* ═══════════════════════════════════════════════════════════════
-       DESIGN SYSTEM
-    ═══════════════════════════════════════════════════════════════ */
+    /* ═══════════════════════════════════════════════
+       DESIGN SYSTEM — OmniCity AI Control Room
+    ═══════════════════════════════════════════════ */
     :root {
-      --bg:           #080d09;
-      --bg2:          #0c1410;
-      --bg3:          #101a13;
-      --card:         #0f1a11;
-      --card2:        #13201566;
-      --border:       #1e2e20;
-      --border2:      #243328;
+      --bg:           #04080f;
+      --bg2:          #070d1a;
+      --bg3:          #0a1224;
+      --card:         #080f1e;
+      --card2:        #0c1530;
+      --border:       #0e2040;
+      --border2:      #162850;
+      --border-glow:  rgba(0,212,255,0.2);
+
+      --cyan:         #00d4ff;
+      --cyan2:        #00b8e0;
+      --cyan-dim:     rgba(0,212,255,0.1);
+      --cyan-glow:    rgba(0,212,255,0.3);
+
+      --orange:       #ff6b35;
+      --orange-dim:   rgba(255,107,53,0.12);
+      --orange-glow:  rgba(255,107,53,0.3);
+
       --green:        #00e676;
-      --green2:       #00c853;
-      --green-dim:    rgba(0,230,118,0.12);
-      --green-glow:   rgba(0,230,118,0.25);
-      --green-text:   #4ade80;
-      --muted:        #5a7a5e;
-      --muted2:       #3a5040;
-      --text:         #d4ebd6;
-      --text2:        #7a9e7e;
-      --text3:        #3d5c41;
-      --orange:       #ff7043;
-      --amber:        #ffab40;
-      --blue:         #40c4ff;
-      --purple:       #ce93d8;
-      --red:          #ef5350;
-      --cyan:         #26c6da;
+      --green-dim:    rgba(0,230,118,0.1);
+      --amber:        #ffab00;
+      --amber-dim:    rgba(255,171,0,0.1);
+      --red:          #ff1744;
+      --red-dim:      rgba(255,23,68,0.1);
+      --red-glow:     rgba(255,23,68,0.35);
+      --purple:       #b388ff;
+      --purple-dim:   rgba(179,136,255,0.1);
+
+      --text:         #c8deff;
+      --text2:        #5a7fa8;
+      --text3:        #2a4060;
+      --white:        #e8f4ff;
+
+      --risk-low:     #00e676;
+      --risk-medium:  #ffab00;
+      --risk-high:    #ff6b35;
+      --risk-critical:#ff1744;
+
       --font-mono:    'JetBrains Mono', monospace;
+      --font-display: 'Space Grotesk', sans-serif;
+      --font-body:    'Inter', system-ui, sans-serif;
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; color-scheme: dark; }
 
     body {
-      font-family: 'Inter', system-ui, sans-serif;
+      font-family: var(--font-body);
       background: var(--bg);
       color: var(--text);
       min-height: 100vh;
       -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
     }
 
-    /* ═══ SCROLLBAR ═══ */
-    ::-webkit-scrollbar { width: 5px; height: 5px; }
-    ::-webkit-scrollbar-track { background: var(--bg2); }
-    ::-webkit-scrollbar-thumb { background: var(--muted2); border-radius: 99px; }
+    /* Animated background grid */
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background-image:
+        linear-gradient(rgba(0,212,255,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,212,255,0.025) 1px, transparent 1px);
+      background-size: 40px 40px;
+      animation: grid-drift 20s linear infinite;
+    }
+    @keyframes grid-drift {
+      0%   { background-position: 0 0; }
+      100% { background-position: 40px 40px; }
+    }
 
-    /* ═══ CARD BASE ═══ */
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: var(--bg2); }
+    ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 99px; }
+
+    /* Focus ring */
+    :focus-visible { outline: 1.5px solid var(--cyan); outline-offset: 2px; }
+
+    /* ═══ LAYOUT ═══ */
+    .z-content { position: relative; z-index: 1; }
+
+    /* ═══ CARD ═══ */
     .card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 12px;
     }
-    .card-dark {
-      background: #0a1209;
-      border: 1px solid var(--border);
+    .card-glow {
+      background: var(--card);
+      border: 1px solid var(--border-glow);
       border-radius: 12px;
+      box-shadow: 0 0 30px rgba(0,212,255,0.05), inset 0 1px 0 rgba(0,212,255,0.08);
     }
 
-    /* ═══ SECTION LABEL ═══ */
-    .sec-label {
+    /* ═══ LABELS ═══ */
+    .mono {
       font-family: var(--font-mono);
-      font-size: .65rem;
-      font-weight: 600;
-      letter-spacing: .12em;
-      text-transform: uppercase;
-      color: var(--text2);
+      font-size: .65rem; font-weight: 600;
+      letter-spacing: .12em; text-transform: uppercase;
     }
-    .sec-title {
-      font-family: var(--font-mono);
-      font-size: .7rem;
-      font-weight: 700;
-      letter-spacing: .15em;
-      text-transform: uppercase;
-    }
+    .label { color: var(--text2); }
+    .label-cyan { color: var(--cyan); }
+    .label-orange { color: var(--orange); }
 
-    /* ═══ GREEN PILL ═══ */
-    .pill-green {
+    /* ═══ BADGES / PILLS ═══ */
+    .pill {
       display: inline-flex; align-items: center; gap: 5px;
-      background: var(--green-dim);
-      border: 1px solid rgba(0,230,118,.25);
-      color: var(--green);
       border-radius: 99px;
-      font-family: var(--font-mono);
-      font-size: .68rem; font-weight: 700;
-      letter-spacing: .08em; padding: 4px 12px;
+      font-family: var(--font-mono); font-size: .62rem; font-weight: 700;
+      letter-spacing: .1em; padding: 3px 10px;
     }
+    .pill-cyan  { background: var(--cyan-dim);   border: 1px solid rgba(0,212,255,.25); color: var(--cyan); }
+    .pill-red   { background: var(--red-dim);    border: 1px solid rgba(255,23,68,.3);  color: var(--red); }
+    .pill-amber { background: var(--amber-dim);  border: 1px solid rgba(255,171,0,.3);  color: var(--amber); }
+    .pill-green { background: var(--green-dim);  border: 1px solid rgba(0,230,118,.3);  color: var(--green); }
+    .pill-orange{ background: var(--orange-dim); border: 1px solid rgba(255,107,53,.3); color: var(--orange); }
 
-    /* ═══ PROGRESS BARS ═══ */
-    .prog-track {
-      background: #162018; border-radius: 99px; overflow: hidden;
+    /* ═══ SEVERITY DOT ═══ */
+    .sev-dot {
+      width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
     }
-    .prog-fill {
-      border-radius: 99px; height: 100%;
-      transition: width 1.1s cubic-bezier(0.16,1,0.3,1);
-    }
+    .sev-low      { background: var(--risk-low); }
+    .sev-medium   { background: var(--risk-medium); }
+    .sev-high     { background: var(--risk-high); box-shadow: 0 0 6px var(--risk-high); }
+    .sev-critical { background: var(--risk-critical); box-shadow: 0 0 8px var(--risk-critical); animation: pulse-red 1.2s ease-in-out infinite; }
 
-    /* ═══ BADGE CARDS ═══ */
-    .badge-card {
-      background: #0e1811;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 18px 18px 14px;
-      transition: border-color .22s, box-shadow .22s;
-      position: relative;
+    /* ═══ BUTTONS ═══ */
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      border: none; border-radius: 8px; cursor: pointer;
+      font-family: var(--font-mono); font-size: .65rem; font-weight: 700;
+      letter-spacing: .1em; text-transform: uppercase;
+      padding: 9px 18px; transition: all .2s;
     }
-    .badge-card:hover {
-      border-color: rgba(0,230,118,.22);
-      box-shadow: 0 4px 28px rgba(0,0,0,.5);
+    .btn-cyan {
+      background: linear-gradient(135deg, var(--cyan), var(--cyan2));
+      color: #04080f;
     }
-    .badge-card.locked { opacity: .55; }
+    .btn-cyan:hover { opacity: .88; box-shadow: 0 4px 20px var(--cyan-glow); }
 
-    .badge-icon {
-      width: 44px; height: 44px; border-radius: 10px;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 1.3rem; flex-shrink: 0;
+    .btn-crisis {
+      background: linear-gradient(135deg, #ff1744, #ff4569);
+      color: white;
+      animation: crisis-pulse 2s ease-in-out infinite;
     }
+    .btn-crisis:hover { box-shadow: 0 4px 20px var(--red-glow); }
 
-    .badge-check {
-      width: 22px; height: 22px; border-radius: 50%;
-      background: rgba(0,230,118,.15);
-      border: 1.5px solid rgba(0,230,118,.4);
-      display: flex; align-items: center; justify-content: center;
-      color: var(--green); font-size: .7rem;
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--border2); color: var(--text2);
     }
+    .btn-ghost:hover { border-color: var(--cyan); color: var(--cyan); }
 
-    /* ═══ STAT TOP CARDS ═══ */
-    .stat-card {
-      background: #0d1710;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 16px 18px;
-      display: flex; gap: 14px; align-items: flex-start;
+    .btn-orange {
+      background: linear-gradient(135deg, var(--orange), #e05520);
+      color: white;
     }
-    .stat-icon {
-      width: 40px; height: 40px; border-radius: 10px;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 1.1rem; flex-shrink: 0;
-    }
+    .btn-orange:hover { opacity: .88; box-shadow: 0 4px 16px var(--orange-glow); }
 
-    /* ═══ ACTION ROWS ═══ */
-    .action-row {
-      display: flex; align-items: flex-start; gap: 12px;
-      padding: 12px 14px;
-      border-bottom: 1px solid var(--border);
-      transition: background .18s;
-      cursor: pointer;
-    }
-    .action-row:hover { background: rgba(0,230,118,.03); }
-    .action-row.checked { background: rgba(0,230,118,.05); }
-    .action-row:last-child { border-bottom: none; }
-
-    .action-check {
-      appearance: none; -webkit-appearance: none;
-      width: 18px; height: 18px; border-radius: 3px; flex-shrink: 0;
-      border: 1.5px solid #3a5040; cursor: pointer; margin-top: 1px;
-      background: #0c1510;
-      transition: all .18s; position: relative;
-    }
-    .action-check:checked {
-      background: var(--green2);
-      border-color: var(--green2);
-    }
-    .action-check:checked::after {
-      content: '';
-      position: absolute; inset: 0;
-      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%23080d09'%3E%3Cpath d='M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z'/%3E%3C/svg%3E") center/11px no-repeat;
-    }
-
-    /* ═══ VOICE ASSISTANT ═══ */
-    .voice-btn {
-      width: 32px; height: 32px; border-radius: 50%;
-      background: var(--red);
-      border: none; cursor: pointer;
-      display: flex; align-items: center; justify-content: center;
-      transition: opacity .2s, box-shadow .2s;
-    }
-    .voice-btn:hover { opacity: .85; box-shadow: 0 0 14px rgba(239,83,80,.4); }
-    .voice-btn.active { animation: pulse-red 1.5s ease-in-out infinite; }
-    @keyframes pulse-red {
-      0%,100% { box-shadow: 0 0 0 0 rgba(239,83,80,.4); }
-      50%      { box-shadow: 0 0 0 8px rgba(239,83,80,0); }
-    }
-
-    .quick-trigger {
-      display: flex; align-items: center; gap: 6px;
-      background: #0a1209;
-      border: 1px solid var(--border2); border-radius: 99px;
-      padding: 5px 12px; font-size: .72rem; font-family: var(--font-mono);
-      color: var(--text2); cursor: pointer; transition: all .18s; flex: 1;
-    }
-    .quick-trigger:hover { border-color: var(--green); color: var(--green); }
-
-    /* ═══ CHART TOGGLE ═══ */
-    .chart-toggle {
-      display: flex; border: 1px solid var(--border2); border-radius: 6px; overflow: hidden;
-    }
-    .chart-toggle button {
-      padding: 5px 12px; font-family: var(--font-mono); font-size: .65rem; font-weight: 600;
-      letter-spacing: .08em; text-transform: uppercase; border: none; cursor: pointer;
-      transition: all .18s; background: transparent; color: var(--text2);
-    }
-    .chart-toggle button.active {
-      background: var(--green2); color: #080d09;
-    }
-
-    /* ═══ COMMITMENT INPUT ═══ */
-    .commit-input {
-      background: #0a1209; border: 1px solid var(--border2);
-      border-radius: 8px; color: var(--text); font-family: 'Inter', sans-serif;
-      font-size: .83rem; padding: 10px 14px; flex: 1; min-width: 0;
+    /* ═══ INPUT / TEXTAREA ═══ */
+    .inp {
+      background: var(--bg3); border: 1px solid var(--border2);
+      border-radius: 8px; color: var(--text);
+      font-family: var(--font-body); font-size: .84rem;
+      padding: 10px 14px; width: 100%;
       transition: border-color .2s;
     }
-    .commit-input:focus { outline: none; border-color: var(--green); }
-    .commit-input::placeholder { color: var(--text3); }
+    .inp:focus { outline: none; border-color: var(--cyan); }
+    .inp::placeholder { color: var(--text3); }
 
-    select.commit-input { cursor: pointer; }
-
-    .btn-create {
-      background: var(--green2); color: #080d09;
-      border: none; border-radius: 8px; cursor: pointer;
+    /* ═══ SECTION HEADER ═══ */
+    .sec-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .sec-title {
       font-family: var(--font-mono); font-size: .68rem; font-weight: 700;
-      letter-spacing: .1em; text-transform: uppercase;
-      padding: 10px 16px; white-space: nowrap;
-      transition: opacity .18s, box-shadow .18s;
-    }
-    .btn-create:hover { opacity: .88; box-shadow: 0 4px 16px rgba(0,200,83,.35); }
-
-    /* ═══ GRADIENT PROGRESS (reduction tracker) ═══ */
-    .grad-bar {
-      height: 10px; border-radius: 99px;
-      background: linear-gradient(90deg, var(--red) 0%, var(--amber) 35%, var(--green2) 65%, var(--cyan) 100%);
-      position: relative;
-    }
-    .grad-marker {
-      position: absolute; top: -4px; width: 3px; height: 18px;
-      background: white; border-radius: 99px;
-      box-shadow: 0 0 8px rgba(255,255,255,.6);
-    }
-
-    /* ═══ ACTIVITY LOG PANEL ═══ */
-    #log-panel {
-      transition: max-height .4s cubic-bezier(0.16,1,0.3,1), opacity .3s;
-    }
-
-    /* ═══ ANIMATIONS ═══ */
-    @keyframes fadeUp   { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
-    @keyframes fadeIn   { from { opacity:0; } to { opacity:1; } }
-    @keyframes spinAnim { to { transform: rotate(360deg); } }
-    @keyframes glow-pulse {
-      0%,100% { text-shadow: 0 0 8px rgba(0,230,118,.4); }
-      50%     { text-shadow: 0 0 20px rgba(0,230,118,.8); }
-    }
-    @keyframes scanline {
-      0%   { transform: translateY(-100%); opacity: .06; }
-      100% { transform: translateY(100vh); opacity: 0; }
-    }
-
-    .anim-fade-up  { animation: fadeUp .55s cubic-bezier(0.16,1,0.3,1) both; }
-    .anim-fade-in  { animation: fadeIn .4s ease both; }
-    .anim-spin     { animation: spinAnim 1.6s linear infinite; }
-    .glow-pulse    { animation: glow-pulse 2.5s ease-in-out infinite; }
-    .d1 { animation-delay: .06s; }
-    .d2 { animation-delay: .12s; }
-    .d3 { animation-delay: .18s; }
-    .d4 { animation-delay: .24s; }
-    .d5 { animation-delay: .30s; }
-
-    /* ═══ SCANLINE OVERLAY ═══ */
-    .scanline-wrap {
-      position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden;
-    }
-    .scanline {
-      position: absolute; width: 100%; height: 2px;
-      background: linear-gradient(transparent, rgba(0,230,118,.04), transparent);
-      animation: scanline 10s linear infinite;
+      letter-spacing: .15em; text-transform: uppercase; color: var(--text);
     }
 
     /* ═══ HEADER ═══ */
     header {
-      background: rgba(8,13,9,.95);
-      backdrop-filter: blur(20px);
+      background: rgba(4,8,15,0.95);
+      backdrop-filter: blur(24px);
       border-bottom: 1px solid var(--border);
-      position: sticky; top: 0; z-index: 50;
+      position: sticky; top: 0; z-index: 100;
+    }
+    .header-inner {
+      max-width: 1920px; margin: 0 auto;
+      padding: 10px 20px;
+      display: flex; align-items: center; gap: 16px;
+    }
+    .logo-mark {
+      width: 36px; height: 36px; border-radius: 9px; flex-shrink: 0;
+      background: linear-gradient(135deg, #00d4ff, #0090cc);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 16px rgba(0,212,255,0.4);
+    }
+    .logo-text { font-family: var(--font-display); font-size: 1.05rem; font-weight: 800; color: var(--white); }
+    .logo-sub  { font-family: var(--font-mono); font-size: .52rem; letter-spacing: .18em; color: var(--text2); }
+
+    /* Status bar */
+    .status-bar {
+      display: flex; align-items: center; gap: 12px;
+      background: var(--bg3); border: 1px solid var(--border2);
+      border-radius: 8px; padding: 6px 14px;
+      margin-left: auto;
+    }
+    .stat-chip {
+      display: flex; align-items: center; gap: 5px;
+      font-family: var(--font-mono); font-size: .6rem;
+    }
+    .stat-chip-val { font-weight: 800; font-size: .78rem; }
+    .divider-v { width: 1px; height: 18px; background: var(--border2); }
+
+    /* Live indicator */
+    .live-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 6px var(--green);
+      animation: live-blink 1.5s ease-in-out infinite;
+    }
+    @keyframes live-blink {
+      0%,100% { opacity: 1; } 50% { opacity: 0.3; }
     }
 
-    /* ═══ GRADIENT NUMBERS ═══ */
-    .grad-num {
-      background: linear-gradient(135deg, var(--green), var(--cyan));
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-      background-clip: text;
+    /* ═══ MAIN GRID ═══ */
+    main {
+      max-width: 1920px; margin: 0 auto;
+      padding: 16px 20px;
+      display: grid;
+      grid-template-columns: 1fr 1fr 420px;
+      grid-template-rows: auto auto;
+      gap: 14px;
+    }
+
+    /* ═══ RISK RADAR ═══ */
+    #risk-radar-panel {
+      grid-column: 1 / 2;
+      grid-row: 1 / 2;
+    }
+    .radar-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 5px;
+      padding: 14px;
+    }
+    .zone-tile {
+      aspect-ratio: 1.4;
+      border-radius: 6px;
+      border: 1px solid rgba(255,255,255,0.06);
+      cursor: pointer;
+      transition: all .35s cubic-bezier(.16,1,.3,1);
+      position: relative; overflow: hidden;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+    }
+    .zone-tile::after {
+      content: ''; position: absolute; inset: 0;
+      border-radius: 6px; opacity: 0;
+      transition: opacity .35s;
+    }
+    .zone-tile:hover::after { opacity: 1; background: rgba(255,255,255,0.06); }
+    .zone-tile.critical-pulse { animation: zone-pulse 1s ease-in-out infinite alternate; }
+    @keyframes zone-pulse {
+      0%   { box-shadow: 0 0 8px rgba(255,23,68,0.5); }
+      100% { box-shadow: 0 0 20px rgba(255,23,68,0.9), 0 0 40px rgba(255,23,68,0.3); }
+    }
+    .zone-tile .zone-id   { font-family: var(--font-mono); font-size: .55rem; font-weight: 700; letter-spacing: .1em; opacity: .7; }
+    .zone-tile .zone-risk { font-family: var(--font-mono); font-size: .9rem; font-weight: 800; line-height: 1; }
+
+    /* Risk legend */
+    .risk-legend {
+      display: flex; align-items: center; gap: 14px;
+      padding: 10px 14px; font-family: var(--font-mono); font-size: .58rem;
+      border-top: 1px solid var(--border); flex-wrap: wrap;
+    }
+    .legend-item { display: flex; align-items: center; gap: 5px; }
+    .legend-swatch { width: 10px; height: 10px; border-radius: 3px; }
+
+    /* ═══ INCIDENT FEED ═══ */
+    #incident-feed-panel {
+      grid-column: 2 / 3;
+      grid-row: 1 / 2;
+    }
+    #incident-list {
+      max-height: 430px;
+      overflow-y: auto;
+    }
+    .incident-card {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex; gap: 12px; align-items: flex-start;
+      transition: background .18s;
+      animation: slide-in .4s cubic-bezier(.16,1,.3,1) both;
+    }
+    .incident-card:hover { background: rgba(0,212,255,0.03); }
+    @keyframes slide-in {
+      from { opacity: 0; transform: translateX(-16px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+    .incident-meta {
+      flex: 1; min-width: 0;
+    }
+    .incident-desc {
+      font-size: .78rem; line-height: 1.5; color: var(--text);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      margin: 3px 0;
+    }
+    .incident-tags { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 5px; }
+    .incident-actions { display: flex; flex-direction: column; gap: 5px; flex-shrink: 0; }
+    .btn-sm {
+      font-family: var(--font-mono); font-size: .58rem; font-weight: 700;
+      letter-spacing: .08em; text-transform: uppercase;
+      padding: 5px 10px; border-radius: 6px; border: none; cursor: pointer;
+      transition: all .18s; white-space: nowrap;
+    }
+    .btn-sm-orange { background: var(--orange-dim); border: 1px solid rgba(255,107,53,.3); color: var(--orange); }
+    .btn-sm-orange:hover { background: var(--orange); color: #04080f; }
+    .btn-sm-cyan   { background: var(--cyan-dim);   border: 1px solid rgba(0,212,255,.3);  color: var(--cyan); }
+    .btn-sm-cyan:hover   { background: var(--cyan);   color: #04080f; }
+
+    /* ═══ REPORT UPLOAD ═══ */
+    #report-panel {
+      grid-column: 1 / 2;
+      grid-row: 2 / 3;
+    }
+
+    /* ═══ ANALYTICS PANEL ═══ */
+    #analytics-panel {
+      grid-column: 2 / 3;
+      grid-row: 2 / 3;
+    }
+
+    /* ═══ RIGHT COLUMN: Copilot + Workflow ═══ */
+    #right-column {
+      grid-column: 3 / 4;
+      grid-row: 1 / 3;
+      display: flex; flex-direction: column; gap: 14px;
+    }
+
+    /* ═══ CITY COPILOT ═══ */
+    #copilot-panel { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+    #chat-messages {
+      flex: 1; overflow-y: auto;
+      padding: 14px; display: flex; flex-direction: column; gap: 12px;
+      min-height: 200px; max-height: 340px;
+    }
+    .chat-msg {
+      max-width: 95%; animation: fade-up .35s both;
+    }
+    @keyframes fade-up { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+    .chat-msg-user {
+      align-self: flex-end;
+      background: linear-gradient(135deg, rgba(0,212,255,0.15), rgba(0,212,255,0.08));
+      border: 1px solid rgba(0,212,255,0.2);
+      border-radius: 12px 12px 2px 12px;
+      padding: 10px 14px; font-size: .82rem; color: var(--white);
+    }
+    .chat-msg-ai {
+      align-self: flex-start;
+      background: var(--bg3); border: 1px solid var(--border2);
+      border-radius: 2px 12px 12px 12px;
+      padding: 12px 14px; font-size: .8rem; line-height: 1.6;
+    }
+    .chat-citation {
+      margin-top: 8px; padding: 8px 10px;
+      background: rgba(0,212,255,0.05);
+      border-left: 2px solid var(--cyan);
+      border-radius: 0 6px 6px 0;
+      font-size: .7rem; color: var(--text2);
+    }
+    .chat-citation strong { color: var(--cyan); font-family: var(--font-mono); font-size: .6rem; }
+    .chat-followups { margin-top: 8px; display: flex; flex-direction: column; gap: 4px; }
+    .followup-q {
+      font-size: .72rem; color: var(--text2);
+      cursor: pointer; padding: 4px 8px;
+      border: 1px solid var(--border2); border-radius: 6px;
+      transition: all .18s;
+      background: transparent;
+      text-align: left;
+      font-family: var(--font-body);
+    }
+    .followup-q:hover { border-color: var(--cyan); color: var(--cyan); background: var(--cyan-dim); }
+
+    /* Quick prompts */
+    .quick-prompts {
+      display: flex; gap: 5px; flex-wrap: wrap;
+      padding: 10px 14px; border-top: 1px solid var(--border);
+    }
+    .quick-btn {
+      font-family: var(--font-mono); font-size: .58rem; font-weight: 600;
+      letter-spacing: .06em;
+      background: var(--bg3); border: 1px solid var(--border2);
+      border-radius: 99px; padding: 4px 10px; cursor: pointer;
+      color: var(--text2); transition: all .18s;
+    }
+    .quick-btn:hover { border-color: var(--cyan); color: var(--cyan); }
+
+    /* Chat input bar */
+    .chat-input-bar {
+      padding: 12px 14px; border-top: 1px solid var(--border);
+      display: flex; gap: 8px;
+    }
+
+    /* ═══ WORKFLOW PANEL ═══ */
+    #workflow-panel { flex-shrink: 0; }
+    .workflow-content { padding: 14px; }
+    .workflow-empty {
+      text-align: center; padding: 20px;
+      color: var(--text3); font-size: .78rem;
+    }
+    .sms-preview {
+      background: var(--bg3); border: 1px solid var(--border2);
+      border-radius: 8px; padding: 12px; font-size: .78rem;
+      line-height: 1.6; color: var(--text);
+      border-left: 3px solid var(--orange);
+      font-family: var(--font-mono); margin-bottom: 10px;
+    }
+    .work-order-card {
+      background: var(--bg3); border: 1px solid var(--border2);
+      border-radius: 8px; padding: 12px;
+    }
+    .wo-row { display: flex; gap: 8px; margin-bottom: 6px; font-size: .76rem; }
+    .wo-label { color: var(--text2); width: 80px; flex-shrink: 0; font-family: var(--font-mono); font-size: .6rem; }
+    .wo-val { color: var(--text); flex: 1; }
+
+    /* ═══ STAT CARDS ═══ */
+    .stat-grid {
+      display: grid; grid-template-columns: repeat(4,1fr); gap: 8px;
+      padding: 10px 14px; border-bottom: 1px solid var(--border);
+    }
+    .mini-stat {
+      background: var(--bg3); border: 1px solid var(--border);
+      border-radius: 8px; padding: 10px 12px;
+    }
+    .mini-stat-val {
+      font-family: var(--font-display); font-size: 1.3rem; font-weight: 800;
+      line-height: 1; margin-bottom: 2px;
     }
 
     /* ═══ TOAST ═══ */
     #toast {
-      position: fixed; bottom: 24px; right: 24px; z-index: 9999;
-      padding: 12px 20px; border-radius: 10px; font-size: .84rem; font-weight: 600;
-      opacity: 0; transform: translateY(10px); max-width: 340px;
-      transition: all .3s cubic-bezier(0.16,1,0.3,1); pointer-events: none;
+      position: fixed; bottom: 20px; right: 20px; z-index: 999;
+      padding: 12px 20px; border-radius: 10px; font-size: .82rem; font-weight: 600;
+      opacity: 0; transform: translateY(12px); max-width: 360px;
+      transition: all .3s cubic-bezier(.16,1,.3,1); pointer-events: none;
     }
     #toast.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+    #toast.success { background: var(--green-dim); border: 1px solid rgba(0,230,118,.35); color: var(--green); }
+    #toast.error   { background: var(--red-dim);   border: 1px solid rgba(255,23,68,.35);  color: var(--red); }
+    #toast.info    { background: var(--cyan-dim);  border: 1px solid rgba(0,212,255,.35);  color: var(--cyan); }
 
-    /* ═══ INSIGHT BOX ═══ */
-    .insight-box {
-      background: #0a1209; border: 1px dashed var(--muted2);
-      border-radius: 8px; padding: 16px;
-      font-size: .8rem; line-height: 1.6;
+    /* ═══ ANIMATIONS ═══ */
+    @keyframes crisis-pulse {
+      0%,100% { box-shadow: 0 0 0 0 rgba(255,23,68,.4); }
+      50%      { box-shadow: 0 0 0 6px rgba(255,23,68,.0); }
     }
-
-    /* ═══ SAVINGS DISPLAY ═══ */
-    .savings-display {
-      background: #0d1a10;
-      border: 1px solid rgba(0,230,118,.2);
-      border-radius: 10px;
-      padding: 10px 14px;
+    @keyframes pulse-red {
+      0%,100% { box-shadow: 0 0 4px rgba(255,23,68,.6); }
+      50%      { box-shadow: 0 0 12px rgba(255,23,68,.0); }
     }
+    .spin { animation: spin 1.4s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
 
-    /* ═══ ACTIVITY LOG TEXTAREA ═══ */
-    .log-area {
-      width: 100%; resize: vertical; min-height: 80px;
-      background: #0a1209; border: 1px solid var(--border2);
-      border-radius: 8px; color: var(--text);
-      font-family: 'Inter', sans-serif; font-size: .83rem; line-height: 1.6;
-      padding: 10px 14px;
-      transition: border-color .2s;
+    .fade-in { animation: fade-up .5s both; }
+
+    /* ═══ UPLOAD ZONE ═══ */
+    .upload-zone {
+      border: 2px dashed var(--border2); border-radius: 10px;
+      padding: 16px; text-align: center; cursor: pointer;
+      transition: all .2s; background: var(--bg3);
+      font-size: .78rem; color: var(--text3);
     }
-    .log-area:focus { outline: none; border-color: var(--green); }
-    .log-area::placeholder { color: var(--text3); }
+    .upload-zone:hover, .upload-zone.drag-over {
+      border-color: var(--cyan); color: var(--cyan); background: var(--cyan-dim);
+    }
+    .upload-preview { max-height: 120px; border-radius: 8px; margin-top: 8px; }
 
-    /* ═══ FOCUS RING ═══ */
-    :focus-visible { outline: 1.5px solid var(--green); outline-offset: 2px; }
-
-    /* scrollable action list */
-    #actions-scroll { max-height: 260px; overflow-y: auto; }
+    /* Responsive adjustments */
+    @media (max-width: 1400px) {
+      main {
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: auto;
+      }
+      #right-column { grid-column: 1 / 3; grid-row: 3; flex-direction: row; }
+      #copilot-panel { flex: 1.5; }
+      #workflow-panel { flex: 1; }
+    }
+    @media (max-width: 900px) {
+      main { grid-template-columns: 1fr; }
+      #risk-radar-panel, #incident-feed-panel,
+      #report-panel, #analytics-panel { grid-column: 1; }
+      #right-column { grid-column: 1; flex-direction: column; }
+    }
   </style>
 </head>
-
 <body>
 
-<!-- Scanline effect -->
-<div class="scanline-wrap" aria-hidden="true">
-  <div class="scanline"></div>
-</div>
-
-<!-- ═══════════════════════════════════════════════════════════════
+<!-- ══════════════════════════════════════════
      HEADER
-═══════════════════════════════════════════════════════════════ -->
+══════════════════════════════════════════ -->
 <header>
-  <div class="max-w-screen-2xl mx-auto px-5 py-3 flex items-center justify-between gap-4">
-    <!-- Brand -->
-    <div class="flex items-center gap-3">
-      <div style="width:32px;height:32px;background:linear-gradient(135deg,#00e676,#00c853);border-radius:8px;display:flex;align-items:center;justify-content:center">
-        <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="#080d09" stroke-width="2.4" aria-hidden="true">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364-.707.707M6.343 17.657l-.707.707m12.728 0-.707-.707M6.343 6.343l-.707-.707"/>
-          <circle cx="12" cy="12" r="4"/>
-        </svg>
+  <div class="header-inner z-content">
+    <!-- Logo -->
+    <div class="logo-mark" aria-hidden="true">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#04080f" stroke-width="2.5">
+        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+      </svg>
+    </div>
+    <div>
+      <div class="logo-text">OmniCity AI</div>
+      <div class="logo-sub">DECISION INTELLIGENCE PLATFORM</div>
+    </div>
+
+    <!-- City name -->
+    <div class="mono label" style="margin-left: 8px; display:none; " id="city-label">NAGAR CITY</div>
+
+    <!-- Live Status Bar -->
+    <div class="status-bar" id="status-bar" aria-label="Live city status metrics">
+      <div class="live-dot" aria-hidden="true"></div>
+      <span class="mono label-cyan" style="font-size:.6rem">LIVE</span>
+      <div class="divider-v"></div>
+      <div class="stat-chip">
+        <span class="label mono">INCIDENTS</span>
+        <span class="stat-chip-val" id="hdr-incidents" style="color:var(--orange)">—</span>
       </div>
-      <div>
-        <div class="font-mono text-white font-bold text-sm tracking-wider" style="font-family:'Space Grotesk',sans-serif">FOOTPRINT</div>
-        <div class="sec-label" style="font-size:.58rem">AI CARBON TRACE SYSTEM</div>
+      <div class="divider-v"></div>
+      <div class="stat-chip">
+        <span class="label mono">ZONES AT RISK</span>
+        <span class="stat-chip-val" id="hdr-zones" style="color:var(--red)">—</span>
+      </div>
+      <div class="divider-v"></div>
+      <div class="stat-chip">
+        <span class="label mono">ANOMALIES</span>
+        <span class="stat-chip-val" id="hdr-anomalies" style="color:var(--amber)">—</span>
+      </div>
+      <div class="divider-v"></div>
+      <div class="stat-chip">
+        <span class="label mono">RESOLVED</span>
+        <span class="stat-chip-val" id="hdr-resolved" style="color:var(--green)">—</span>
       </div>
     </div>
 
-    <!-- Nav -->
-    <nav class="hidden md:flex items-center gap-6" aria-label="Main navigation">
-      <a href="#dashboard" class="sec-label hover:text-green-400 transition-colors cursor-pointer" style="color:var(--green)">DASHBOARD</a>
-      <a href="#badges" class="sec-label hover:text-green-400 transition-colors cursor-pointer">BADGES</a>
-      <a href="#tracker" class="sec-label hover:text-green-400 transition-colors cursor-pointer">TRACKER</a>
-      <a href="#trends" class="sec-label hover:text-green-400 transition-colors cursor-pointer">TRENDS</a>
-    </nav>
+    <!-- Crisis trigger -->
+    <button id="crisis-btn" class="btn btn-crisis" onclick="triggerCrisis()" aria-label="Trigger crisis simulation">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="white" aria-hidden="true">
+        <path d="M12 2L2 19h20L12 2zm0 3l7.5 13h-15L12 5zm-1 5v4h2v-4h-2zm0 6v2h2v-2h-2z"/>
+      </svg>
+      TRIGGER CRISIS
+    </button>
 
-    <!-- Right -->
-    <div class="flex items-center gap-3">
-      <div id="streak-badge" class="pill-green hidden">
-        🔥 <span id="streak-val">0</span> DAY STREAK
-      </div>
-      <div class="pill-green" style="cursor:pointer" onclick="document.getElementById('log-panel').scrollIntoView({behavior:'smooth'})">
-        <svg width="10" height="10" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-        LOG ACTIVITY
-      </div>
-    </div>
+    <button class="btn btn-ghost" onclick="resetCrisis()" aria-label="Reset crisis simulation" style="padding:8px 14px">
+      RESET
+    </button>
   </div>
 </header>
 
-<!-- ═══════════════════════════════════════════════════════════════
-     MAIN CONTENT
-═══════════════════════════════════════════════════════════════ -->
-<main class="max-w-screen-2xl mx-auto px-4 py-5 space-y-5" id="dashboard">
+<!-- ══════════════════════════════════════════
+     MAIN GRID
+══════════════════════════════════════════ -->
+<main class="z-content" aria-label="OmniCity AI Command Center">
 
-  <!-- ══ TOP 4 STAT CARDS ══ -->
-  <div class="grid grid-cols-2 lg:grid-cols-4 gap-3" aria-label="Key metrics">
-
-    <div class="stat-card anim-fade-up d1">
-      <div class="stat-icon" style="background:rgba(0,200,83,.12);border:1px solid rgba(0,200,83,.2)">🌿</div>
+  <!-- ① RISK RADAR MAP -->
+  <section class="card-glow" id="risk-radar-panel" aria-labelledby="radar-title">
+    <div class="sec-head">
       <div>
-        <div class="sec-label mb-1">Annual Offset Savings</div>
-        <div id="stat-offset" class="grad-num" style="font-family:'Space Grotesk';font-size:1.6rem;font-weight:800;line-height:1">0.000</div>
-        <div class="sec-label mt-1">Tons From checked actions</div>
+        <div class="sec-title" id="radar-title">🎯 Risk Radar</div>
+        <div class="mono label" style="margin-top:2px">PREDICTIVE ZONE THREAT MAP</div>
       </div>
+      <div class="pill pill-cyan" id="radar-status">● SCANNING</div>
     </div>
-
-    <div class="stat-card anim-fade-up d2">
-      <div class="stat-icon" style="background:rgba(255,171,64,.12);border:1px solid rgba(255,171,64,.2)">
-        <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="#ffab40" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-      </div>
-      <div>
-        <div class="sec-label mb-1">Carbon-Savvy Streak</div>
-        <div class="font-bold" style="font-family:'Space Grotesk';font-size:1.4rem;color:#ffab40;line-height:1">
-          <span id="stat-streak">0</span> <span style="font-size:.9rem">Days</span>
-        </div>
-        <div class="sec-label mt-1" id="stat-streak-sub">Start your streak!</div>
-      </div>
-    </div>
-
-    <div class="stat-card anim-fade-up d3">
-      <div class="stat-icon" style="background:rgba(64,196,255,.12);border:1px solid rgba(64,196,255,.2)">
-        <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="#40c4ff" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-      </div>
-      <div>
-        <div class="sec-label mb-1">Your Climate Standing</div>
-        <div id="stat-standing" class="font-bold" style="font-family:'Space Grotesk';font-size:1rem;color:#40c4ff;line-height:1.3">Getting Started</div>
-        <div class="sec-label mt-1">Updated in real-time</div>
-      </div>
-    </div>
-
-    <div class="stat-card anim-fade-up d4">
-      <div class="stat-icon" style="background:rgba(206,147,216,.12);border:1px solid rgba(206,147,216,.2)">🌱</div>
-      <div>
-        <div class="sec-label mb-1">Absorbing Tree Power</div>
-        <div id="stat-trees" class="font-bold" style="font-family:'Space Grotesk';font-size:1.4rem;color:#ce93d8;line-height:1">0</div>
-        <div class="sec-label mt-1">Saplings/Yr Equivalent absorption</div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ══ TRACKERS ROW ══ -->
-  <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 anim-fade-up d2">
-
-    <!-- Carbon Reduction Tracker -->
-    <div class="card p-4">
-      <div class="flex items-center justify-between mb-3">
-        <div class="flex items-center gap-2">
-          <span style="color:var(--orange)">🎯</span>
-          <span class="sec-title" style="color:var(--text)">Carbon Reduction Tracker</span>
-        </div>
-        <span class="sec-label">Goal: 3 Tons/Yr</span>
-      </div>
-
-      <!-- Gradient bar -->
-      <div class="prog-track h-2.5 mb-2 relative" style="background:transparent">
-        <div class="grad-bar mb-0" style="height:10px;border-radius:99px">
-          <!-- US Avg marker -->
-          <div class="grad-marker" style="left:75%" title="US Average: 16.0T"></div>
-          <!-- Target marker -->
-          <div class="grad-marker" style="left:30%;background:var(--cyan)" title="Target: 3.0T"></div>
-          <!-- Your score marker -->
-          <div id="reduction-marker" class="grad-marker" style="left:50%;background:#fff700" title="Your Score"></div>
-        </div>
-      </div>
-      <div class="flex justify-between text-xs mb-3" style="color:var(--text2);font-family:var(--font-mono);font-size:.62rem">
-        <span>US Average: 16.0T</span>
-        <span>Sustainable Target: 3.0T</span>
-        <span>Your total score: <span id="reduction-score" style="color:var(--green)">—</span></span>
-      </div>
-      <p id="reduction-status" class="text-xs" style="color:var(--orange);font-family:var(--font-mono);font-size:.65rem">
-        Status: Log your activities to see your standing.
-      </p>
-    </div>
-
-    <!-- Action Habit Tracker -->
-    <div class="card p-4">
-      <div class="flex items-center justify-between mb-3">
-        <div class="flex items-center gap-2">
-          <span style="color:var(--amber)">⚡</span>
-          <span class="sec-title" style="color:var(--text)">Action Habit Tracker</span>
-        </div>
-        <span class="sec-label"><span id="habits-done">0</span> of <span id="habits-total">0</span> Completed</span>
-      </div>
-      <div class="prog-track h-2 mb-3" style="height:8px">
-        <div id="habit-fill" class="prog-fill" style="width:0%;height:8px;background:linear-gradient(90deg,#22c55e,#00e676)"></div>
-      </div>
-      <div class="flex items-center justify-between mb-2">
-        <p id="habit-label" class="text-xs" style="color:var(--green-text);font-family:var(--font-mono);font-size:.65rem">
-          🌿 Climate Advocate — Actively mitigating carbon.
-        </p>
-        <span id="habit-pct" class="text-xs font-bold" style="color:var(--green);font-family:var(--font-mono)">0%</span>
-      </div>
-      <p id="habit-summary" class="text-xs leading-relaxed" style="color:var(--text2)">
-        Check off eco-actions below to see your real-time CO₂ reductions.
-      </p>
-    </div>
-  </div>
-
-  <!-- ══ MAIN GRID: Left + Right Columns ══ -->
-  <div class="grid grid-cols-1 xl:grid-cols-12 gap-3">
-
-    <!-- LEFT COLUMN (col 5) -->
-    <div class="xl:col-span-5 space-y-3">
-
-      <!-- Activity Logger (collapsed by default, expands) -->
-      <div class="card anim-fade-up" id="log-panel">
-        <div class="p-4 border-b" style="border-color:var(--border)">
-          <div class="flex items-center justify-between">
-            <div>
-              <div class="sec-title" style="color:var(--green)">📝 LOG DAILY ACTIVITY</div>
-              <div class="sec-label mt-0.5">AI CARBON ANALYSIS CONSOLE</div>
-            </div>
-            <span id="api-status" class="pill-green" style="font-size:.6rem">● AI READY</span>
-          </div>
-        </div>
-        <div class="p-4 space-y-3">
-          <form id="log-form" aria-label="Activity logging form" novalidate>
-            <label for="log-input" class="sec-label block mb-2">DESCRIBE TODAY'S ACTIVITIES</label>
-            <textarea
-              id="log-input"
-              class="log-area"
-              rows="3"
-              maxlength="500"
-              aria-required="true"
-              aria-describedby="log-hint log-error"
-              placeholder='e.g. "Drove 15km in petrol car, beef burger for lunch, streamed Netflix 3hrs..."'
-            ></textarea>
-            <div class="flex justify-between items-center mt-1">
-              <p id="log-hint" class="sec-label" style="font-size:.6rem">Tip: mention distances, food, & energy use</p>
-              <span id="log-chars" class="sec-label tabular-nums" aria-live="polite">0/500</span>
-            </div>
-            <p id="log-error" class="text-red-400 text-xs mt-1 hidden" role="alert" aria-live="assertive"></p>
-
-            <!-- Quick chips -->
-            <div class="flex flex-wrap gap-1.5 mt-3" role="group" aria-label="Example activities">
-              <button type="button" class="quick-trigger" data-ex="car-burger" aria-label="Car commute and beef burger">🚗 Car+Burger</button>
-              <button type="button" class="quick-trigger" data-ex="cycle-vegan" aria-label="Cycling and vegan lunch">🚲 Cycle+Vegan</button>
-              <button type="button" class="quick-trigger" data-ex="flight" aria-label="Long-haul flight">✈️ Flight</button>
-              <button type="button" class="quick-trigger" data-ex="wfh-ac" aria-label="Work from home with AC">🏠 WFH+AC</button>
-            </div>
-
-            <button type="submit" id="log-submit" class="btn-create w-full mt-3" aria-label="Analyse activity with AI" aria-busy="false">
-              <span id="log-btn-label">⚡ ANALYSE WITH GEMINI AI</span>
-            </button>
-          </form>
-        </div>
-      </div>
-
-      <!-- Annual Carbon Footprint (semi-circle chart) -->
-      <div class="card p-4 anim-fade-up d1">
-        <div class="sec-title mb-4" style="color:var(--text)">YOUR ANNUAL CARBON FOOTPRINT</div>
-        <div class="flex justify-center mb-4">
-          <canvas id="footprint-chart" width="240" height="140"
-                  role="img" aria-label="Annual carbon footprint semi-circle chart"></canvas>
-        </div>
-        <div class="space-y-2" id="footprint-legend">
-          <!-- Populated by JS -->
-          <div class="flex items-center justify-between text-xs" style="color:var(--text2)">
-            <span class="sec-label">Log activities to see breakdown</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Voice Assistant -->
-      <div class="card anim-fade-up d2">
-        <div class="p-4 border-b flex items-center justify-between" style="border-color:var(--border)">
-          <div class="flex items-center gap-2">
-            <div style="width:28px;height:28px;background:rgba(0,230,118,.12);border-radius:50%;display:flex;align-items:center;justify-content:center">
-              <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="var(--green)" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg>
-            </div>
-            <div>
-              <div class="sec-title" style="font-size:.65rem">VOICE ASSISTANT</div>
-              <div class="sec-label" style="font-size:.55rem">PERSONALIZED SPEECH CONSOLE</div>
-            </div>
-          </div>
-          <button id="mic-btn" class="voice-btn" onclick="toggleVoice()" aria-label="Toggle voice assistant" aria-pressed="false">
-            <svg width="14" height="14" fill="white" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2H3v2a9 9 0 0 0 8 8.94V23h2v-2.06A9 9 0 0 0 21 12v-2h-2z"/></svg>
-          </button>
-        </div>
-        <div class="p-4">
-          <div class="insight-box mb-3" style="border-style:solid;font-style:italic;font-size:.78rem" id="voice-text">
-            "Hello! I am Carbon Trace Assistant. I can read your CO₂ scores, suggest saving tips, or provide AI insights. Click the microphone to activate."
-          </div>
-          <div class="flex items-center gap-1.5 mb-3 text-xs" style="color:var(--text2)">
-            <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
-            <span id="voice-status">Ready for your command…</span>
-          </div>
-          <div class="sec-label mb-2">VOICE CONTROLS / QUICK TRIGGERS</div>
-          <div class="flex gap-2 flex-wrap">
-            <button class="quick-trigger" onclick="voiceRead('score')" aria-label="Read my score">What is my score? ▷</button>
-            <button class="quick-trigger" onclick="voiceRead('tip')" aria-label="Give me a tip">Give me a tip ▷</button>
-            <button class="quick-trigger" onclick="voiceRead('insight')" aria-label="Read AI insights">AI Insights ▷</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Gemini AI Advisor -->
-      <div class="card anim-fade-up d3">
-        <div class="p-4 border-b flex items-center justify-between" style="border-color:var(--border)">
-          <div class="flex items-center gap-2">
-            <span style="color:var(--green)">✨</span>
-            <div class="sec-title" style="font-size:.65rem">GEMINI AI ADVISOR</div>
-          </div>
-          <button id="insights-btn" onclick="getInsights()" class="btn-create" style="padding:6px 14px;font-size:.62rem" aria-label="Get AI insights">
-            <span id="insights-label">🔄 GET INSIGHTS</span>
-          </button>
-        </div>
-        <div class="p-4">
-          <div class="insight-box" id="insights-box" style="min-height:80px">
-            <p style="color:var(--text2);text-align:center;padding:12px 0;font-size:.78rem">
-              Ready for AI recommendations!<br/>
-              <span style="color:var(--text3);font-size:.72rem">Log your activities first, then tap 'Get Insights' to query Gemini for an evaluation of your daily answers, lifestyle breakdown, and quick wins.</span>
-            </p>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- RIGHT COLUMN (col 7) -->
-    <div class="xl:col-span-7 space-y-3">
-
-      <!-- Sustainable Action Tracker Hub -->
-      <div class="card anim-fade-up" id="tracker">
-        <div class="p-5 border-b" style="border-color:var(--border)">
-          <div class="flex items-start justify-between gap-4 flex-wrap">
-            <div>
-              <div class="text-xl font-bold text-white mb-1" style="font-family:'Space Grotesk',sans-serif">
-                🌿 Sustainable Action Tracker Hub
-              </div>
-              <p class="text-xs leading-relaxed" style="color:var(--text2)">
-                Commit to specific daily tasks to estimate your prospective reductions in real-time.
-              </p>
-            </div>
-            <div class="savings-display text-right">
-              <div class="sec-label">YOUR DAILY SAVINGS</div>
-              <div id="daily-savings" class="grad-num" style="font-family:'Space Grotesk';font-size:2rem;font-weight:800;line-height:1">0.0</div>
-              <div class="sec-label">KG CO₂e</div>
-              <div id="annual-savings" class="sec-label mt-0.5" style="color:var(--text2)">— Tons Saved/Year</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Custom commitment input -->
-        <div class="p-4 border-b" style="border-color:var(--border)">
-          <div class="flex items-center gap-2 mb-3">
-            <span style="color:var(--amber)">⚡</span>
-            <span class="sec-title" style="font-size:.62rem">DEFINE CUSTOM PERSONALIZED COMMITMENT</span>
-          </div>
-          <div class="flex gap-2 flex-wrap">
-            <input id="custom-action" class="commit-input" type="text" placeholder="e.g. Turn down hot water temperature" aria-label="Custom action description"/>
-            <select id="custom-cat" class="commit-input" style="max-width:120px" aria-label="Category">
-              <option>Transport</option>
-              <option selected>Energy</option>
-              <option>Food</option>
-              <option>Shopping</option>
-              <option>Other</option>
-            </select>
-            <input id="custom-kg" class="commit-input" type="number" min="0.1" max="20" step="0.1" value="1" style="max-width:70px" aria-label="CO2 saving in kg"/>
-            <span class="flex items-center text-xs" style="color:var(--text2)">KG</span>
-            <button class="btn-create" onclick="addCustomAction()" aria-label="Create and save custom commitment">CREATE &amp; SAVE</button>
-          </div>
-        </div>
-
-        <!-- Active actions list -->
-        <div class="p-4">
-          <div class="flex items-center justify-between mb-3">
-            <span class="sec-title" style="font-size:.6rem;color:var(--text2)">ACTIVE ENVIRONMENTAL ACTIONS STATUS</span>
-            <span class="sec-title" style="font-size:.6rem;color:var(--text2)">SAVINGS IMPACT CONTRIBUTION</span>
-          </div>
-          <div id="actions-scroll">
-            <div id="actions-list" role="list" aria-label="Environmental actions checklist">
-              <!-- Populated by JS -->
-            </div>
-          </div>
-          <div id="no-actions" class="py-6 text-center text-xs" style="color:var(--text3)">
-            Log your activities to generate personalised eco-actions.
-          </div>
-        </div>
-      </div>
-
-      <!-- Interactive Carbon Assessment -->
-      <div class="card anim-fade-up d1">
-        <div class="p-5 border-b" style="border-color:var(--border)">
-          <div class="flex items-center justify-between flex-wrap gap-3">
-            <div>
-              <div class="text-lg font-bold text-white" style="font-family:'Space Grotesk',sans-serif">
-                📋 Interactive Carbon Assessment
-              </div>
-              <p class="text-xs mt-1" style="color:var(--text2)">Customize the values below to evaluate your annual environmental footprint. Changes propagate instantly.</p>
-            </div>
-            <button onclick="resetAssessment()" class="btn-create" style="padding:8px 14px;font-size:.62rem;background:var(--muted2);color:var(--text)" aria-label="Reset to default settings">Reset Default Settings</button>
-          </div>
-        </div>
-
-        <div class="p-4 space-y-4" id="assessment-sliders">
-          <!-- Sliders populated by JS -->
-        </div>
-      </div>
-
-    </div>
-  </div>
-
-  <!-- ══ BADGE MILESTONES ══ -->
-  <div class="card anim-fade-up" id="badges">
-    <!-- Header -->
-    <div class="p-4 border-b" style="border-color:var(--border)">
-      <div class="flex items-center justify-between flex-wrap gap-3">
-        <div>
-          <div class="sec-title text-white" style="font-size:.72rem">🔒 DIGITAL BADGE MILESTONES</div>
-          <div class="sec-label mt-0.5">SUSTAINABILITY ACHIEVEMENTS</div>
-        </div>
-        <div id="badges-count" class="pill-green">0 OF 7 UNLOCKED</div>
-      </div>
-      <!-- Overall journey bar -->
-      <div class="mt-4">
-        <div class="flex items-center justify-between mb-1.5">
-          <span class="sec-label">Overall Badge Journey</span>
-          <span id="badge-pct" class="sec-label" style="color:var(--green)">0% Completed</span>
-        </div>
-        <div class="prog-track" style="height:8px">
-          <div id="badge-fill" class="prog-fill" style="width:0%;height:8px;background:linear-gradient(90deg,#22c55e,#00e676,#26c6da)"></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Badge grid -->
-    <div class="p-4 grid grid-cols-2 md:grid-cols-4 gap-3" id="badge-grid">
+    <div class="radar-grid" id="zone-grid" role="grid" aria-label="City zone risk grid">
       <!-- Populated by JS -->
     </div>
-  </div>
+    <div class="risk-legend" aria-label="Risk level legend">
+      <span class="mono label">RISK LEVEL:</span>
+      <div class="legend-item"><div class="legend-swatch" style="background:#00e676"></div><span class="mono" style="color:#00e676">LOW &lt;25</span></div>
+      <div class="legend-item"><div class="legend-swatch" style="background:#ffab00"></div><span class="mono" style="color:#ffab00">MEDIUM 25-50</span></div>
+      <div class="legend-item"><div class="legend-swatch" style="background:#ff6b35"></div><span class="mono" style="color:#ff6b35">HIGH 50-75</span></div>
+      <div class="legend-item"><div class="legend-swatch" style="background:#ff1744"></div><span class="mono" style="color:#ff1744">CRITICAL &gt;75</span></div>
+      <div id="crisis-indicator" class="mono" style="color:var(--red);margin-left:auto;display:none">⚡ CRISIS ACTIVE</div>
+    </div>
+  </section>
 
-  <!-- ══ WEEKLY EMISSION TRENDS ══ -->
-  <div class="card p-5 anim-fade-up" id="trends">
-    <div class="flex items-center justify-between mb-4 flex-wrap gap-3">
+  <!-- ② INCIDENT FEED -->
+  <section class="card-glow" id="incident-feed-panel" aria-labelledby="feed-title">
+    <div class="sec-head">
       <div>
-        <div class="flex items-center gap-2 mb-0.5">
-          <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="#22c55e" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3.5 18.49l6-6.01 4 4L22 6.92l-1.41-1.41-7.09 7.97-4-4L2 16.99z"/></svg>
-          <span class="sec-title text-white" style="font-size:.72rem">WEEKLY EMISSION TRENDS</span>
+        <div class="sec-title" id="feed-title">📡 Live Incident Feed</div>
+        <div class="mono label" style="margin-top:2px">REAL-TIME AI-CLASSIFIED REPORTS</div>
+      </div>
+      <div class="pill pill-amber" id="feed-count">0 ACTIVE</div>
+    </div>
+    <!-- Mini stats row -->
+    <div class="stat-grid" aria-label="Key metrics">
+      <div class="mini-stat">
+        <div class="mini-stat-val" id="stat-total" style="color:var(--orange)">0</div>
+        <div class="mono label" style="font-size:.55rem">TOTAL</div>
+      </div>
+      <div class="mini-stat">
+        <div class="mini-stat-val" id="stat-critical" style="color:var(--red)">0</div>
+        <div class="mono label" style="font-size:.55rem">CRITICAL</div>
+      </div>
+      <div class="mini-stat">
+        <div class="mini-stat-val" id="stat-response" style="color:var(--cyan)">—</div>
+        <div class="mono label" style="font-size:.55rem">AVG RESP</div>
+      </div>
+      <div class="mini-stat">
+        <div class="mini-stat-val" id="stat-resolved" style="color:var(--green)">0</div>
+        <div class="mono label" style="font-size:.55rem">RESOLVED</div>
+      </div>
+    </div>
+    <div id="incident-list" role="list" aria-label="Live incident reports">
+      <div style="padding:32px;text-align:center;color:var(--text3)" class="mono" id="feed-empty">
+        NO ACTIVE INCIDENTS — TRIGGER CRISIS OR SUBMIT A REPORT
+      </div>
+    </div>
+  </section>
+
+  <!-- ③ RIGHT COLUMN: Copilot + Workflow -->
+  <aside id="right-column" aria-label="City Copilot and Workflow Automation">
+
+    <!-- CITY COPILOT -->
+    <section class="card-glow" id="copilot-panel" aria-labelledby="copilot-title">
+      <div class="sec-head">
+        <div>
+          <div class="sec-title" id="copilot-title">🤖 City Copilot</div>
+          <div class="mono label" style="margin-top:2px">RAG-POWERED ADMIN ASSISTANT</div>
         </div>
-        <div class="sec-label">REAL-TIME ACTIVITY SIMULATOR</div>
+        <div class="pill pill-cyan">● GEMINI AI</div>
       </div>
-      <div class="chart-toggle" role="group" aria-label="Chart view toggle">
-        <button id="btn-area" class="active" onclick="setChartType('area')" aria-pressed="true">AREA VIEW</button>
-        <button id="btn-line" onclick="setChartType('line')" aria-pressed="false">LINE VIEW</button>
+
+      <!-- Chat messages -->
+      <div id="chat-messages" role="log" aria-live="polite" aria-label="Conversation">
+        <div class="chat-msg">
+          <div class="chat-msg-ai">
+            <strong style="color:var(--cyan);font-family:var(--font-mono);font-size:.65rem">CITY COPILOT</strong><br/>
+            Hello, Administrator. I have access to city by-laws, contractor records, emergency protocols, and incident history. Ask me anything about city operations.
+            <div class="chat-followups">
+              <button class="followup-q" onclick="sendQuickPrompt(this.textContent)">Who is the contractor for Sector 4 drainage, and when was the last inspection?</button>
+              <button class="followup-q" onclick="sendQuickPrompt(this.textContent)">What is the emergency protocol for flood events?</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick prompts -->
+      <div class="quick-prompts" role="group" aria-label="Quick query shortcuts">
+        <button class="quick-btn" onclick="sendQuickPrompt('Who handles Sector 4 drainage?')">💧 Sector 4 Drainage</button>
+        <button class="quick-btn" onclick="sendQuickPrompt('What is the flood emergency protocol?')">🌊 Flood Protocol</button>
+        <button class="quick-btn" onclick="sendQuickPrompt('Which zones have highest flood risk historically?')">⚠️ Flood Risk</button>
+        <button class="quick-btn" onclick="sendQuickPrompt('List all active contractors and their sectors')">📋 Contractors</button>
+      </div>
+
+      <!-- Input -->
+      <div class="chat-input-bar">
+        <input
+          id="copilot-input"
+          class="inp"
+          type="text"
+          placeholder="Ask about city operations, contractors, protocols…"
+          aria-label="City Copilot query input"
+          onkeydown="if(event.key==='Enter') sendCopilot()"
+        />
+        <button class="btn btn-cyan" onclick="sendCopilot()" id="copilot-send" aria-label="Send query" style="padding:9px 14px">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- WORKFLOW AUTOMATION -->
+    <section class="card-glow" id="workflow-panel" aria-labelledby="workflow-title">
+      <div class="sec-head">
+        <div>
+          <div class="sec-title" id="workflow-title">⚡ Workflow Automation</div>
+          <div class="mono label" style="margin-top:2px">AI-GENERATED RESPONSE ACTIONS</div>
+        </div>
+        <div class="pill pill-orange" id="workflow-status">AWAITING INCIDENT</div>
+      </div>
+      <div id="workflow-content">
+        <div class="workflow-empty" id="workflow-empty">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin:0 auto 8px;display:block;color:var(--text3)" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+          </svg>
+          Verify &amp; escalate an incident to generate<br/>an SMS alert and work-order automatically.
+        </div>
+      </div>
+    </section>
+  </aside>
+
+  <!-- ④ INCIDENT REPORT SUBMISSION -->
+  <section class="card-glow" id="report-panel" aria-labelledby="report-title">
+    <div class="sec-head">
+      <div>
+        <div class="sec-title" id="report-title">📤 Submit Incident Report</div>
+        <div class="mono label" style="margin-top:2px">MULTIMODAL AI INGESTION</div>
+      </div>
+      <span class="pill pill-green" id="ingest-status">● AI READY</span>
+    </div>
+    <div style="padding:14px;display:flex;flex-direction:column;gap:10px">
+      <div>
+        <label for="report-text" class="mono label" style="display:block;margin-bottom:6px">DESCRIBE THE INCIDENT</label>
+        <textarea
+          id="report-text"
+          class="inp"
+          rows="3"
+          placeholder='e.g. "Severe waterlogging on the main road near the market. Water level is about 2 feet, vehicles are stranded."'
+          aria-label="Incident description"
+          style="resize:vertical"
+        ></textarea>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <div style="flex:1;min-width:120px">
+          <label for="report-zone" class="mono label" style="display:block;margin-bottom:6px">ZONE</label>
+          <select id="report-zone" class="inp" aria-label="Zone selector">
+            <option value="">Auto-detect</option>
+            <option>Sector-1</option><option>Sector-2</option><option>Sector-3</option>
+            <option>Sector-4</option><option>Sector-5</option><option>Sector-6</option>
+            <option selected>Sector-7</option><option>Sector-8</option><option>Sector-9</option>
+            <option>Sector-10</option><option>Sector-11</option><option>Sector-12</option>
+          </select>
+        </div>
+        <div style="flex:1;min-width:120px">
+          <label for="report-type" class="mono label" style="display:block;margin-bottom:6px">REPORTER</label>
+          <select id="report-type" class="inp" aria-label="Reporter type">
+            <option>citizen</option><option>sensor</option><option>cctv</option>
+          </select>
+        </div>
+      </div>
+      <!-- Image upload -->
+      <div>
+        <label class="mono label" style="display:block;margin-bottom:6px">ATTACH PHOTO (OPTIONAL)</label>
+        <div class="upload-zone" id="upload-zone" onclick="document.getElementById('img-file').click()"
+             ondragover="event.preventDefault();this.classList.add('drag-over')"
+             ondrop="handleDrop(event)"
+             ondragleave="this.classList.remove('drag-over')"
+             role="button" aria-label="Upload incident photo" tabindex="0">
+          📷 Click or drag &amp; drop a photo here
+          <input type="file" id="img-file" accept="image/*" style="display:none" onchange="handleImageSelect(event)" aria-label="File input"/>
+        </div>
+        <img id="img-preview" class="upload-preview" style="display:none" alt="Uploaded incident photo preview"/>
+      </div>
+      <!-- Quick examples -->
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <span class="mono label" style="align-self:center">QUICK:</span>
+        <button class="quick-btn" onclick="fillExample('flood')" >🌊 Waterlogging</button>
+        <button class="quick-btn" onclick="fillExample('road')"  >🚧 Road Damage</button>
+        <button class="quick-btn" onclick="fillExample('waste')" >🗑️ Illegal Dump</button>
+        <button class="quick-btn" onclick="fillExample('fire')"  >🔥 Fire Hazard</button>
+      </div>
+      <button class="btn btn-cyan" id="submit-report" onclick="submitReport()" aria-label="Analyse incident with Gemini AI" style="width:100%;justify-content:center">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+        </svg>
+        ANALYSE WITH GEMINI AI
+      </button>
+    </div>
+  </section>
+
+  <!-- ⑤ ANALYTICS PANEL -->
+  <section class="card-glow" id="analytics-panel" aria-labelledby="analytics-title">
+    <div class="sec-head">
+      <div>
+        <div class="sec-title" id="analytics-title">📊 Predictive Analytics</div>
+        <div class="mono label" style="margin-top:2px">RISK TREND — LAST 12 HOURS</div>
+      </div>
+      <div class="pill pill-purple" style="background:var(--purple-dim);border-color:rgba(179,136,255,.3);color:var(--purple)">BigQuery Sim</div>
+    </div>
+    <div style="padding:14px 14px 0">
+      <canvas id="risk-chart" style="max-height:200px" role="img" aria-label="City risk trend over time"></canvas>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px 14px">
+      <div class="mini-stat">
+        <div class="mini-stat-val" id="an-avg-risk" style="color:var(--cyan)">—</div>
+        <div class="mono label" style="font-size:.55rem">AVG RISK SCORE</div>
+      </div>
+      <div class="mini-stat">
+        <div class="mini-stat-val" id="an-peak" style="color:var(--red)">—</div>
+        <div class="mono label" style="font-size:.55rem">PEAK RISK</div>
+      </div>
+      <div class="mini-stat">
+        <div class="mini-stat-val" id="an-response" style="color:var(--amber)">—min</div>
+        <div class="mono label" style="font-size:.55rem">AVG RESPONSE</div>
       </div>
     </div>
-
-    <!-- Mini stat row -->
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5">
-      <div class="card-dark p-3">
-        <div class="sec-label mb-1">Weekly Baseline</div>
-        <div id="wk-baseline" class="font-bold text-white" style="font-family:'Space Grotesk';font-size:1.1rem">— Kg CO₂e</div>
-      </div>
-      <div class="card-dark p-3">
-        <div class="sec-label mb-1">Weekly Actual</div>
-        <div id="wk-actual" class="font-bold" style="font-family:'Space Grotesk';font-size:1.1rem;color:var(--green)">— Kg CO₂e</div>
-      </div>
-      <div class="card-dark p-3">
-        <div class="sec-label mb-1">Weekly Deficit</div>
-        <div id="wk-deficit" class="font-bold" style="font-family:'Space Grotesk';font-size:1.1rem;color:var(--cyan)">— Kg Saved</div>
-      </div>
-      <div class="card-dark p-3">
-        <div class="sec-label mb-1">Reduction Rate</div>
-        <div id="wk-rate" class="font-bold" style="font-family:'Space Grotesk';font-size:1.1rem;color:var(--amber)">0% Off</div>
-      </div>
-    </div>
-
-    <canvas id="trend-chart" role="img" aria-label="Weekly emission trends chart" style="max-height:240px"></canvas>
-  </div>
+  </section>
 
 </main>
 

@@ -1,1 +1,1 @@
-"""Routes sub-package."""
+"""OmniCity AI routes package."""

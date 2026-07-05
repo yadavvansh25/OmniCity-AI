@@ -1,0 +1,63 @@
+# ═══════════════════════════════════════════════════════════════
+# OmniCity AI — Cloud Build CI/CD Pipeline
+# Triggers on push to main branch:
+#   1. Build Docker image with Cloud Build (no local Docker needed)
+#   2. Push to Artifact Registry
+#   3. Deploy to Cloud Run
+# ═══════════════════════════════════════════════════════════════
+
+steps:
+  # ── Step 1: Build Docker image ─────────────────────────────
+  - name: 'gcr.io/cloud-builders/docker'
+    id: 'build-image'
+    args:
+      - 'build'
+      - '-t'
+      - '${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/omnicityai-backend:${SHORT_SHA}'
+      - '-t'
+      - '${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/omnicityai-backend:latest'
+      - '.'
+
+  # ── Step 2: Push to Artifact Registry ──────────────────────
+  - name: 'gcr.io/cloud-builders/docker'
+    id: 'push-image'
+    args:
+      - 'push'
+      - '--all-tags'
+      - '${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/omnicityai-backend'
+    waitFor: ['build-image']
+
+  # ── Step 3: Deploy to Cloud Run ────────────────────────────
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    id: 'deploy-cloudrun'
+    entrypoint: 'gcloud'
+    args:
+      - 'run'
+      - 'deploy'
+      - 'omnicityai-backend'
+      - '--image=${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/omnicityai-backend:${SHORT_SHA}'
+      - '--region=${_REGION}'
+      - '--platform=managed'
+      - '--allow-unauthenticated'
+      - '--set-env-vars=CITY_NAME=Nagar City,CRISIS_ZONE=Sector-7'
+      - '--set-secrets=GEMINI_API_KEY=omnicityai-gemini-key:latest'
+      - '--memory=512Mi'
+      - '--cpu=1'
+      - '--min-instances=0'
+      - '--max-instances=3'
+      - '--concurrency=80'
+      - '--timeout=60'
+    waitFor: ['push-image']
+
+substitutions:
+  _REGION: asia-south1
+  _REPO: omnicityai
+
+images:
+  - '${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/omnicityai-backend:${SHORT_SHA}'
+  - '${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/omnicityai-backend:latest'
+
+options:
+  logging: CLOUD_LOGGING_ONLY
+
+timeout: '1200s'

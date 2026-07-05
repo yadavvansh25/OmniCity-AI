@@ -1,237 +1,242 @@
 """
-Pydantic data models for the Carbon Footprint Tracker API.
+OmniCity AI — Pydantic schemas for all API endpoints.
 
-These models enforce strict type validation and input sanitization for all
-request/response payloads, preventing injection attacks and ensuring data
-integrity throughout the application.
-
-All models are Pydantic v2 compatible and leverage ``Field`` for metadata
-and ``field_validator`` for custom sanitisation logic.
+Models:
+  - Ingest:    IncidentReport  →  IncidentResponse
+  - Copilot:   CopilotQuery    →  CopilotResponse
+  - Analytics: AnalyticsResponse
+  - Workflow:  WorkflowRequest →  WorkflowResponse
+  - Health:    HealthResponse
 """
 
 from __future__ import annotations
 
-import re
-from typing import List, Optional
+from enum import Enum
+from typing import Any, Dict, List, Optional
 
-from pydantic import BaseModel, Field, field_validator, model_validator
+from pydantic import BaseModel, Field, field_validator
 
 
 # ---------------------------------------------------------------------------
-# Request models
+# Enums
 # ---------------------------------------------------------------------------
 
 
-class ActivityLogRequest(BaseModel):
-    """
-    Represents a user's natural-language activity log submission.
+class SeverityLevel(str, Enum):
+    LOW = "low"
+    MEDIUM = "medium"
+    HIGH = "high"
+    CRITICAL = "critical"
 
-    Attributes:
-        activity_text: Free-form description of daily activities.
-            Must be between 5 and 500 characters after sanitization.
-    """
 
-    activity_text: str = Field(
+class IncidentCategory(str, Enum):
+    INFRASTRUCTURE = "infrastructure"
+    HAZARD = "hazard"
+    WASTE = "waste"
+    TRAFFIC = "traffic"
+    FLOOD = "flood"
+    FIRE = "fire"
+    OTHER = "other"
+
+
+# ---------------------------------------------------------------------------
+# Ingest — multimodal citizen report ingestion
+# ---------------------------------------------------------------------------
+
+
+class IncidentReport(BaseModel):
+    """Incoming citizen or sensor report."""
+
+    text: str = Field(
         ...,
         min_length=5,
-        max_length=500,
-        description="Natural language description of the user's daily activities.",
-        examples=[
-            "I drove 15km to work in a petrol car and ate a beef burger for lunch."
-        ],
+        max_length=2000,
+        description="Natural-language description of the incident.",
     )
-
-    @field_validator("activity_text", mode="before")
-    @classmethod
-    def sanitize_text(cls, value: str) -> str:
-        """
-        Strip whitespace, remove null bytes, and collapse excessive whitespace.
-
-        Prevents null-byte injection and excessively padded inputs from
-        bypassing the ``min_length`` / ``max_length`` Pydantic guards.
-
-        Args:
-            value: The raw input string from the user.
-
-        Returns:
-            Sanitized string safe for downstream AI processing.
-
-        Raises:
-            ValueError: If the value is not a string.
-        """
-        if not isinstance(value, str):
-            raise ValueError("activity_text must be a string.")
-        # Remove null bytes and non-printable control characters (except tabs/newlines)
-        value = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]", "", value)
-        # Normalise multiple consecutive whitespace runs to a single space
-        value = re.sub(r"[ \t]{2,}", " ", value)
-        return value.strip()
-
-    model_config = {
-        "json_schema_extra": {
-            "examples": [
-                {
-                    "activity_text": (
-                        "I drove 15km to work in a petrol car and ate a beef burger for lunch. "
-                        "Streamed 3 hours of Netflix in the evening."
-                    )
-                }
-            ]
-        }
-    }
-
-
-# ---------------------------------------------------------------------------
-# Response models — AI-generated payload
-# ---------------------------------------------------------------------------
-
-
-class CategoryBreakdown(BaseModel):
-    """
-    CO₂ emissions broken down by lifestyle category (kg CO₂e).
-
-    Attributes:
-        food:      Emissions from food and diet choices (kg CO₂e).
-        transport: Emissions from vehicle and air travel (kg CO₂e).
-        energy:    Emissions from home energy consumption (kg CO₂e).
-        other:     Miscellaneous emissions not fitting above categories (kg CO₂e).
-    """
-
-    food: float = Field(
-        default=0.0,
-        ge=0.0,
-        description="Food-related CO₂ emissions in kg CO₂e.",
-    )
-    transport: float = Field(
-        default=0.0,
-        ge=0.0,
-        description="Transport-related CO₂ emissions in kg CO₂e.",
-    )
-    energy: float = Field(
-        default=0.0,
-        ge=0.0,
-        description="Home energy CO₂ emissions in kg CO₂e.",
-    )
-    other: float = Field(
-        default=0.0,
-        ge=0.0,
-        description="Other miscellaneous CO₂ emissions in kg CO₂e.",
-    )
-
-
-class ActionableTip(BaseModel):
-    """
-    A single personalized, actionable micro-tip to reduce the user's footprint.
-
-    Attributes:
-        id:          Unique identifier for front-end task tracking (e.g. ``tip_1``).
-        title:       Short headline for the tip (≤ 120 chars).
-        description: Detailed explanation with quantified CO₂ savings (≤ 600 chars).
-        co2_saving:  Estimated kg CO₂e saved per day if this action is adopted.
-    """
-
-    id: str = Field(
-        ...,
-        max_length=32,
-        description="Unique tip identifier (e.g. 'tip_1').",
-    )
-    title: str = Field(
-        ...,
-        max_length=120,
-        description="Short, action-oriented tip title.",
-    )
-    description: str = Field(
-        ...,
-        max_length=600,
-        description="Detailed description with quantified CO₂ savings.",
-    )
-    co2_saving: float = Field(
-        default=0.0,
-        ge=0.0,
-        description="Estimated kg CO₂e saved per day if adopted.",
-    )
-
-
-class ActivityLogResponse(BaseModel):
-    """
-    Full structured response returned by the ``/api/logs/analyse`` endpoint.
-
-    Attributes:
-        estimated_co2:   Total daily carbon footprint estimate in kg CO₂e.
-        categories:      Breakdown of emissions by lifestyle category.
-        habit_analysis:  Narrative summary of the user's current habits.
-        actionable_tips: Exactly 3 personalized micro-actions.
-        raw_activity:    Echo of the original activity text for front-end context.
-    """
-
-    estimated_co2: float = Field(
-        ...,
-        ge=0.0,
-        description="Total estimated CO₂ in kg CO₂e for the day.",
-    )
-    categories: CategoryBreakdown
-    habit_analysis: str = Field(
-        ...,
-        description="AI-generated narrative analysis of the user's habits.",
-    )
-    actionable_tips: List[ActionableTip] = Field(
-        ...,
-        min_length=1,
-        max_length=3,
-        description="List of exactly 3 personalised reduction tips.",
-    )
-    raw_activity: Optional[str] = Field(
+    image_b64: Optional[str] = Field(
         default=None,
-        description="Echo of the original activity text (for UI context).",
+        description="Base-64 encoded JPEG/PNG image (optional).",
+    )
+    zone: Optional[str] = Field(
+        default=None,
+        description="City zone identifier, e.g. 'Sector-7'.",
+    )
+    reporter_type: str = Field(
+        default="citizen",
+        description="Source of the report: citizen | sensor | cctv.",
     )
 
-    @model_validator(mode="after")
-    def ensure_tips_count(self) -> "ActivityLogResponse":
-        """
-        Guarantee the response always contains exactly 3 actionable tips.
+    @field_validator("text")
+    @classmethod
+    def sanitize_text(cls, v: str) -> str:
+        return v.strip()
 
-        Pads with a generic tip if the AI returned fewer than 3, and
-        silently truncates to 3 if more were returned.
 
-        Returns:
-            Self — mutated in place.
-        """
-        tips = self.actionable_tips
-        while len(tips) < 3:
-            idx = len(tips) + 1
-            tips.append(
-                ActionableTip(
-                    id=f"tip_{idx}",
-                    title="Consider a low-carbon alternative",
-                    description=(
-                        "Small daily swaps — like choosing plant-based meals or "
-                        "active travel — compound into significant annual CO₂ savings."
-                    ),
-                    co2_saving=0.5,
-                )
-            )
-        self.actionable_tips = tips[:3]
-        return self
+class IncidentResponse(BaseModel):
+    """Structured AI-analysed incident report."""
+
+    incident_id: str
+    severity: SeverityLevel
+    severity_score: int = Field(..., ge=1, le=5, description="1 (low) – 5 (critical)")
+    category: IncidentCategory
+    zone: str
+    description: str
+    recommended_action: str
+    estimated_responders_needed: int
+    timestamp: str
+    raw_text: str
+    source: str = "citizen"
 
 
 # ---------------------------------------------------------------------------
-# Health-check model
+# Copilot — City RAG Q&A
+# ---------------------------------------------------------------------------
+
+
+class CopilotQuery(BaseModel):
+    """Incoming natural-language query for the City Copilot."""
+
+    query: str = Field(..., min_length=3, max_length=1000)
+    context_zone: Optional[str] = Field(
+        default=None,
+        description="Optional zone context to narrow RAG retrieval.",
+    )
+
+    @field_validator("query")
+    @classmethod
+    def sanitize_query(cls, v: str) -> str:
+        return v.strip()
+
+
+class Citation(BaseModel):
+    """Source reference returned with a copilot answer."""
+
+    source: str
+    excerpt: str
+    relevance: float = Field(..., ge=0.0, le=1.0)
+
+
+class CopilotResponse(BaseModel):
+    """RAG-augmented answer from City Copilot."""
+
+    answer: str
+    citations: List[Citation]
+    confidence: float = Field(..., ge=0.0, le=1.0)
+    follow_up_questions: List[str] = Field(default_factory=list)
+
+
+# ---------------------------------------------------------------------------
+# Analytics — simulated sensor + BigQuery stream
+# ---------------------------------------------------------------------------
+
+
+class ZoneRisk(BaseModel):
+    """Risk profile for a single city zone."""
+
+    zone_id: str
+    zone_name: str
+    risk_score: float = Field(..., ge=0.0, le=100.0)
+    risk_level: SeverityLevel
+    active_incidents: int
+    sensor_reading: float
+    flood_probability: float = Field(..., ge=0.0, le=1.0)
+    traffic_index: float = Field(..., ge=0.0, le=1.0)
+    last_updated: str
+
+
+class TimeSeriesPoint(BaseModel):
+    """Single data-point for the risk trend chart."""
+
+    timestamp: str
+    avg_risk: float
+    incident_count: int
+    zone_id: Optional[str] = None
+
+
+class AnalyticsResponse(BaseModel):
+    """Full analytics payload: zone risks + time series."""
+
+    zones: List[ZoneRisk]
+    time_series: List[TimeSeriesPoint]
+    total_active_incidents: int
+    zones_at_critical: int
+    avg_response_time_min: float
+    incidents_resolved_today: int
+    sensor_anomalies_detected: int
+
+
+# ---------------------------------------------------------------------------
+# Crisis trigger — simulated batch data injection
+# ---------------------------------------------------------------------------
+
+
+class CrisisTriggerResponse(BaseModel):
+    """Result of triggering a simulated crisis event."""
+
+    crisis_id: str
+    zone: str
+    reports_injected: int
+    incidents_processed: List[IncidentResponse]
+    risk_delta: float
+    message: str
+
+
+# ---------------------------------------------------------------------------
+# Workflow — automated action generation
+# ---------------------------------------------------------------------------
+
+
+class WorkflowRequest(BaseModel):
+    """Request to generate automated response for a verified incident."""
+
+    incident_id: str
+    incident_summary: str
+    zone: str
+    severity: SeverityLevel
+    category: IncidentCategory
+
+
+class SMSAlert(BaseModel):
+    """Drafted SMS citizen alert."""
+
+    recipient_group: str
+    message: str
+    character_count: int
+    urgency_level: str
+
+
+class WorkOrder(BaseModel):
+    """Maintenance crew work-order ticket."""
+
+    ticket_id: str
+    title: str
+    priority: str
+    assigned_department: str
+    description: str
+    estimated_completion_hours: float
+    materials_needed: List[str]
+    contact_supervisor: str
+
+
+class WorkflowResponse(BaseModel):
+    """AI-generated response workflow for a verified incident."""
+
+    sms_alert: SMSAlert
+    work_order: WorkOrder
+    escalation_contacts: List[str]
+    protocol_reference: str
+    auto_actions_taken: List[str]
+
+
+# ---------------------------------------------------------------------------
+# Health
 # ---------------------------------------------------------------------------
 
 
 class HealthResponse(BaseModel):
-    """
-    Simple health-check response payload.
+    """API health check payload."""
 
-    Attributes:
-        status:  Always ``"ok"`` when the service is healthy.
-        version: API semantic version string.
-        message: Human-readable status message.
-    """
-
-    status: str = Field(default="ok", description="Service health status.")
-    version: str = Field(default="1.0.0", description="API version string.")
-    message: str = Field(
-        default="Carbon Footprint Tracker API is running.",
-        description="Human-readable status message.",
-    )
+    status: str = "ok"
+    version: str = "2.0.0"
+    platform: str = "OmniCity AI"
+    message: str = "Decision Intelligence Platform is operational."
